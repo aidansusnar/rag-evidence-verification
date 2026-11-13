@@ -1,13 +1,14 @@
 # Evaluation Protocol — Financial RAG Evidence Verification
 
-**Project:** Evaluating Evidence Verification in Financial Retrieval-Augmented Generation (RAG)  
-**Version:** 0.1 — Proposed Protocol  
-**Date:** October 29, 2026  
+**Project:** Evaluating Reliability and Computational Tradeoffs in Financial RAG Systems
+**Version:** 0.2 — Proposed Protocol; integration November 12, 2026
+**Created:** October 29, 2026
+**Updated:** November 12, 2026
 **Status:** Draft — to be finalized before experimental runs
 
 ## 1. Purpose and Research Question
 
-This protocol defines how the baseline and evidence-verified RAG systems will be evaluated using FinanceBench financial questions and corporate annual reports.
+This protocol defines how the baseline (A), evidence-verified (B) and adaptive (C) RAG systems will be evaluated using FinanceBench financial questions and corporate annual reports.
 
 **Research question:** Does an additional evidence-verification step improve the correctness and evidential support of financial RAG answers, and are those improvements worth the additional latency, token usage, and API cost?
 
@@ -69,7 +70,7 @@ The baseline answer will be generated once per question and reused for the verif
 
 The verifier's prompt and role necessarily differ from the baseline generation prompt because the verifier performs a different task.
 
-The experiment measures the effect of adding verification to a fixed baseline pipeline, not the effect of changing the retrieval system.
+The A/B comparison measures the effect of adding verification to a fixed baseline pipeline. System C and all three experiment procedures are specified in section 13.
 
 ## 3. Answer Correctness
 
@@ -77,7 +78,7 @@ The experiment measures the effect of adding verification to a fixed baseline pi
 
 Answer correctness measures whether a system's final answer accurately addresses the financial question when compared with the FinanceBench reference answer and supporting source material.
 
-Correctness is evaluated independently for the baseline and verified outputs.
+Correctness is evaluated independently for A, B and C outputs using this unchanged rubric.
 
 ### 3.2 Scoring Rubric
 
@@ -327,6 +328,7 @@ FinanceBench reference answers and gold evidence must not appear in:
 - Retrieval queries beyond the original user question.
 - Baseline generation prompts.
 - Verification prompts.
+- Retrieval-sufficiency assessments or corrective retrieval prompts.
 - Retrieved context supplied to the LLM, unless the same text was independently retrieved from the source PDF.
 - Prompt examples derived from held-out evaluation answers.
 
@@ -438,3 +440,47 @@ Before the main evaluation, confirm and record:
 Any subsequent changes should be documented in `docs/decision_log.md`, including the rationale and whether the change occurred before or after examining experimental outcomes.
 
 **Protocol status:** Draft; not yet evidence of completed experiments or measured results.
+
+## 13. Three-experiment measurement supplement
+
+This supplement extends system coverage and accounting; sections 3–5 retain their scoring definitions. The established policy in section 2.2 is one verifier call with revision inside that pass, no separate revision call or re-verification. Any future separate revision call requires a recorded protocol change. Track revision occurrence; its time/tokens are inseparable from verification under the current policy.
+
+### 13.1 Units and System C
+
+Quality unit: question × system × run, retaining shared A/B provenance. Inference unit: hosted request attempt. Scalability unit: workload manifest × implementation × repetition. Pipeline unit: question/system trace and complete sequential workload run. Do not treat requests or repeated documents as independent quality samples.
+
+C uses the same question/corpus and fixed model settings, initial retrieval, non-gold sufficiency assessment, at most one corrective retrieval, generation from final passages and B's verification policy. Freeze sufficiency criteria, corrective query rule, final-context merge/deduplication/order and context budget before evaluation. A/B must reuse identical ordered evidence and initial answer bytes; C stores separate initial/final evidence and draft. C uses the same correctness/support/abstention rubrics, judged against its own supplied final evidence. B/C is a broader architecture comparison, not causal isolation of verification.
+
+Report all abstention categories and coverage for each system. Add failed-abstention count and rate = failed abstentions / questions with insufficient retrieved evidence, with denominator and N/A for zero eligible cases. This makes the existing category measurable without changing its definition. Operational failures are separate from abstentions, remain in all-question denominators, and receive no credit as correct; conditional quality metrics exclude missing outputs with counts disclosed.
+
+### 13.2 Experiment 1 — Cloud LLM inference and answer reliability
+
+Score A/B/C independently using sections 3–5; record evaluator, rubric version, notes and adjudication. Freeze numeric rounding decisions per question before scoring where possible. An independent evidence judgment is required, not just the verifier's self-rating. Mask system labels during review where feasible. Report per-question and descriptive aggregate correctness, support, coverage, appropriate/unnecessary/failed abstentions and API overhead.
+
+Store provider/model revision, settings, prompt version/hash, role (generation, sufficiency, verification), request/attempt ID, start/end monotonic times, status, input/output tokens and actual/estimated usage flag. Request latency includes network/API wait; it is not pure server compute. Record retries, timeouts, backoff and any reported billed usage. Unknown usage/cost remains unknown, not zero. Log pricing URL, effective/retrieved date, currency, input/output and cache/reasoning pricing if applicable; record all billable categories. Do not call APIs to obtain documentation metrics.
+
+B logical totals = A retrieval/generation + B verification; B incremental totals = verification alone. Physical experiment billing counts shared A calls once. C totals include sufficiency calls (if hosted), corrective retrieval query embeddings/API calls, generation and verification. Separate local computation from hosted billing; API cost is not total infrastructure cost.
+
+### 13.3 Experiment 2 — Document-processing scalability
+
+Before timing, freeze a manifest with source IDs/checksums, page counts, selection order, workload size, seed, duplicate instance IDs and workload type. Start with both pilot PDFs, then use declared repetition factors (proposed 1, 2, 4, 8; finalize for available memory). Repeated copies measure workload volume, not new-report diversity. Genuine additional reports require recorded provenance, permissions and deterministic selection from a frozen eligible list. No downloads are required by this documentation task.
+
+Compare sequential Python, parallel Python and local PySpark with identical extraction/parser settings, normalization, chunk boundaries and metadata rules. Exclude embeddings initially. Validate canonical sorted outputs (document-instance/page/chunk IDs, text hashes and counts) before accepting timings; record mismatches and failures, never silently benchmark unequal work. Preserve source PDF page index separately from printed page labels.
+
+Record hardware, OS, Python/parser/Java/Spark versions, worker/core counts, partitioning, memory limits, input storage and cache conditions. Proposed timing protocol: one labeled warm-up, three measured repetitions per workload/method, seeded alternating method order; freeze this before collection. Time cold startup plus processing and warm steady-state processing separately. Measure engine/session and pool startup explicitly; report scheduling overhead only if directly instrumented, otherwise label it inseparable rather than inferring a precise value.
+
+Use monotonic elapsed time; report each repetition, median/range, documents and pages per second, and speedup = equivalent sequential elapsed / method elapsed for the same timing boundary. Repeated instances count toward volume throughput. Report process-tree peak memory if measurable with a consistent method, otherwise N/A. State cache limitations and small-workload overhead. Local Spark demonstrates local parallel processing, not multi-machine cloud deployment. No speedup is presumed.
+
+### 13.4 Experiment 3 — End-to-end RAG system performance
+
+Reuse Experiment 1 run records with complete traces; do not regenerate A answers for B or repeat API calls to fill this report. Use the same frozen question order and report index initialization separately from per-question query time. Time question receipt to final result with a monotonic timer, including local preparation, retrieval, sufficiency, correction, generation, verification, serialization, network waits and logged retry/backoff. Report retrieval/generation/verification and adaptive overhead separately; nested intervals must not be added twice.
+
+A/B shared execution implies B latency is reconstructed from measured shared A intervals plus incremental B work; label it reconstructed rather than an independent deployment measurement. Include orchestration/storage overhead as measured and reconcile component sums with totals. Distinguish logical per-system cost/latency from physical shared-run totals. C has its own complete trace and final evidence.
+
+For sequential throughput, divide completed questions by measured workload elapsed time including waits and failures; report attempted/succeeded counts and elapsed boundary. Reconstructed B throughput must be labeled and use summed logical B durations plus declared workload overhead. Shared A/B/C runner throughput is distinct. Report failure and timeout rates over all attempted questions, with per-attempt retry detail; freeze timeout, retry caps and error taxonomy in configuration. Repeated sequential execution is not a concurrent load test. Concurrency/request-rate testing is optional and must honor provider limits.
+
+### 13.5 Run storage and freeze requirements
+
+Extend section 9's A/B fields with run/config IDs, system, shared parent draft ID, immutable evidence text/hash/order, C sufficiency and corrective-retrieval decisions, initial/final chunk IDs, correction count, per-stage timing, request attempts, total and incremental calls/tokens/cost, status/error, evaluator and provenance. Store evaluation-only gold labels separately from runtime input records; never pass whole benchmark rows to runtime prompts. Preserve failed records. Configuration records include code revision plus dirty state, environment versions, prompts, source hashes, workload/development/evaluation IDs and rubric version. Outputs belong under ignored `results/` with no secrets.
+
+Before evaluation, approve/freeze provider/model, budget, embedding/chunk/top-k settings, development overlap, sufficiency/correction policy, prompts, scoring reviewer, workload sizes/repetitions, timeout/retries and pricing. No experimental results exist yet. Small sample size, pilot tuning, manual scoring, provider variability, local hardware/cache effects and repeated workloads constrain interpretation. Additional deployment claims require actual deployment evidence.

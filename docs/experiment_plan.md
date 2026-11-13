@@ -1,27 +1,27 @@
 
-# Experiment Plan — Evaluating Evidence Verification in Financial RAG
+# Experiment Plan — Evaluating Reliability and Computational Tradeoffs in Financial RAG Systems
 
-**Course:** Cloud Computing — Fall 2026  
-**Project Type:** Individual Peer Reviewed Project (PRWd)  
-**Status:** Planning / Preliminary Validation  
-**Version:** 0.1 — Initial Draft  
-**Created:** October 29, 2026  
+**Course:** Cloud Computing — Fall 2026
+**Project Type:** Individual Peer Reviewed Project (PRWd)
+**Status:** Planning / Preliminary Validation
+**Version:** 0.2 — Approved scope integration (November 12, 2026)
+**Created:** October 29, 2026
 **Target Completion:** Fall 2026 Final Exam Period
 
 ---
 
 ## 1. Experiment Overview
 
-This project investigates whether adding an evidence-verification step to a Retrieval-Augmented Generation (RAG) system improves the reliability of answers generated from financial documents.
+This project evaluates evidence verification, adaptive retrieval, cloud inference costs, document-processing scalability and full-pipeline performance. Section 14 provides the current three-experiment dependency plan; the original A/B phases remain useful submilestones.
 
-The experiment will compare two configurations:
+The original controlled comparison uses these two configurations; section 14 adds required System C and Experiments 2–3:
 
 1. **Baseline RAG:** Retrieves relevant financial information and generates an answer.
 2. **Evidence-Verified RAG:** Uses the same retrieved information and initial answer, followed by an additional verification step that checks whether the answer is supported by the retrieved evidence.
 
 The experiment will evaluate answer correctness, evidence support, abstention behavior, response latency, and token usage.
 
-A secondary objective is to investigate the tradeoff between AI reliability and the computational overhead of cloud-hosted LLM inference.
+An objective is to investigate the tradeoff between AI reliability and the computational overhead of cloud-hosted LLM inference.
 
 ## 2. Research Question and Hypotheses
 
@@ -155,12 +155,12 @@ Tasks:
 
 ### Phase 2 — Document Processing and Retrieval
 
-**Status:** Not Started
+**Status:** In Progress — reusable extraction tested November 13, 2026; remaining stages not started
 
 Tasks:
 
-- [ ] Implement reusable PDF text extraction.
-- [ ] Preserve document and page metadata.
+- [x] Implement reusable PDF text extraction.
+- [x] Preserve document and page metadata.
 - [ ] Split extracted text into retrieval chunks.
 - [ ] Select an embedding model.
 - [ ] Generate document embeddings.
@@ -340,7 +340,7 @@ Measurements of latency, token usage, and estimated cost will help determine whe
 
 ## 11. Minimum Viable Experiment
 
-The minimum successful experiment will:
+The original A/B milestone below remains required but is no longer the complete course deliverable. Section 14 defines completion of all three experiments. This A/B milestone will:
 
 1. Process the AMD and PepsiCo financial reports.
 2. Retrieve relevant passages for the 12 FinanceBench questions.
@@ -381,4 +381,26 @@ Major changes should be recorded in the decision log, including their rationale 
 
 ---
 
-**Next Milestone:** Implement document processing, chunking, and semantic retrieval.
+**Next Milestone:** Define and implement deterministic normalization and chunking, preserving page provenance and financial figures; inspect table behavior before retrieval (section 14).
+
+
+## 14. Approved three-experiment delivery plan
+
+As of November 13, 2026, reusable extraction and six synthetic tests exist in addition to the historical diagnostic; both pilot PDFs pass extraction/metadata checks. Phase 1 is partial: normalization/chunking remain planned, as do later pipeline and benchmark phases. Earlier preparation checkmarks record historical work; they do not establish reproducible experimental results. The original four-period effort estimate predates this expansion and must be re-estimated against the actual course deadline.
+
+| Phase / dependency | Implementation plan | Completion criteria and required artifacts |
+|---|---|---|
+| 0 — Before pipeline work | Review assignment; record pilot/development IDs, provenance, parser/page conventions, model/budget choices and configuration decisions | Reviewed scope; decision log; configuration and workload schema; no hidden gold inputs |
+| 1 — After phase 0 processing choices | Reusable extraction, normalization, deterministic chunks and metadata | Tests for page mapping, tables, empty/error cases; comparable output fixtures and provenance manifest |
+| 2 — After phase 1 | Embeddings, index and document-filtered retrieval | Fixed model revision, chunk/top-k settings; independently inspected retrieval and leakage tests |
+| 3 — After phase 2 | A generation and immutable initial record; B consumes that exact record; per-call instrumentation | Accept/revise/abstain tests, one-pass policy, stored evidence/order/hash, no duplicate A generation |
+| 4 — After phases 2–3 | C sufficiency assessment and at most one corrective retrieval, final generation, B policy | Bounded retry tests; record sufficiency and correction decisions; gold isolation |
+| 5 — Experiment 2, after phase 1 | Equivalent sequential Python, process-based parallel Python and local PySpark transforms | Frozen workload sizes/seeds, worker counts, repetitions, validated equivalent outputs; timings, startup/scheduling breakdown, throughput and speedup; no assumed Spark win |
+| 6 — Experiments 1 and 3, after phases 3–4 | Freeze prompts, scoring, pricing and timeout/retry policy; run common 12-question workload once with component instrumentation | Shared raw run records, independent A/B/C scores, incremental B overhead, full pipeline timings, totals and failure denominators |
+| 7 — After phases 5–6 | Analyze and report all three experiments | Per-question comparisons, scalability tables, reliability/cost analysis, error cases, reproduction guide, PRWd paper |
+
+Experiment 1 analyzes reliability and hosted inference; Experiment 3 analyzes complete pipeline behavior from the same records. Do not pay for duplicate runs just to populate different tables. Sequential throughput is not concurrent load testing. Embeddings are excluded from the initial processing comparison and may be evaluated separately with equivalent batching/model execution.
+
+Risks: repeated reports can warm caches and are not corpus diversity; label workload type and control cache conditions. Spark/JVM startup can dominate small inputs; report cold and warm timings. Provider errors or rate limits require bounded, logged retries and inclusion of failed questions. Unknown Java/PySpark compatibility requires an environment check before any dependency proposal. Model/prompt tuning on the pilot can bias evaluation; freeze and disclose overlap. Missing assignment details require user review rather than invented requirements.
+
+Priorities: P0 resolve runtime policy/configuration and assignment details; P1 implement extraction, then retrieval, A/B, C, all instrumentation, equivalent processing variants and scoring; P2 expand sample, concurrency or actual cloud deployment only after the required experiments.

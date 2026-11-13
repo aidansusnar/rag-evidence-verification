@@ -1,0 +1,2 @@
+# Existing PDF parser, pinned to the locally tested version.
+PyMuPDF==2.0

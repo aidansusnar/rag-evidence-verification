@@ -1,18 +1,18 @@
 
-# Project Scope — Evaluating Evidence Verification in Financial RAG
+# Project Scope — Evaluating Reliability and Computational Tradeoffs in Financial RAG Systems
 
-**Project:** RAG Evidence Verification  
-**Course:** Cloud Computing — Fall 2026  
-**Project Type:** Individual Peer Reviewed Project (PRWd)  
-**Status:** Planning and preliminary dataset validation  
-**Version:** 1.0  
-**Last Updated:** October 29, 2026
+**Project:** Evaluating Reliability and Computational Tradeoffs in Financial RAG Systems
+**Course:** Cloud Computing — Fall 2026
+**Project Type:** Individual Peer Reviewed Project (PRWd)
+**Status:** Planning and preliminary dataset validation
+**Version:** 1.1
+**Last Updated:** November 12, 2026
 
 ---
 
 ## 1. Project Overview
 
-This project investigates whether adding an evidence-verification step to a Retrieval-Augmented Generation (RAG) system improves the reliability of answers generated from financial documents.
+This project investigates evidence verification and adaptive retrieval for financial RAG, hosted inference costs, document-processing scalability and full-pipeline performance. The three required experiments are defined in section 16; the original A/B motivation follows.
 
 RAG combines information retrieval with large language models (LLMs) to generate responses grounded in external information. Although retrieving relevant documents can improve factual accuracy, RAG systems may still generate unsupported claims, misinterpret financial data, or perform calculations incorrectly.
 
@@ -81,7 +81,7 @@ The initial experiment will use these 12 questions. Expanding to approximately 2
 
 ## 5. Proposed System Architecture
 
-Two systems will be compared under controlled conditions.
+Systems A and B form the controlled verification comparison. System C and the two additional experiment tracks are specified in section 16.
 
 ### System A — Baseline RAG
 
@@ -161,7 +161,7 @@ Relevant measurements include:
 
 The goal is to examine whether reliability improvements justify the additional inference overhead.
 
-Hadoop or Spark will not be incorporated solely for demonstration purposes. Their inclusion would require a clear technical or course-related justification.
+Local PySpark is approved for Experiment 2 to measure processing scalability and overhead against equivalent Python implementations. It is not evidence of multi-machine cloud deployment; Hadoop remains unnecessary.
 
 ## 8. Evaluation Criteria
 
@@ -217,7 +217,7 @@ Given the small sample size, results will be interpreted as exploratory rather t
 
 ## 9. Project Deliverables
 
-The intended deliverables are:
+The required deliverables include System C, the equivalent sequential/parallel/local PySpark benchmark and all three experiment analyses (section 16), alongside these original A/B deliverables:
 
 1. A working baseline RAG implementation.
 2. An evidence-verification extension.
@@ -334,12 +334,13 @@ The final scope may need adjustment after reviewing the complete PRWd informatio
 
 The minimum successful implementation will:
 
-1. Process the two selected financial reports.
-2. Answer the same 12 FinanceBench questions using baseline RAG.
-3. Apply a separate evidence-verification step to the baseline answers.
-4. Compare correctness and evidence support.
-5. Record latency, token usage, and abstentions.
-6. Summarize the results and limitations in the final paper.
+1. Complete all three experiments in section 16, including System C and the local scalability comparison.
+2. Process the two selected financial reports.
+3. Answer the same 12 FinanceBench questions using baseline RAG.
+4. Apply a separate evidence-verification step to the baseline answers.
+5. Compare correctness and evidence support.
+6. Record latency, token usage, and abstentions.
+7. Summarize the results and limitations in the final paper.
 
 If implementation time becomes limited, optional expansion will be removed before reducing the quality of the core comparison.
 
@@ -367,8 +368,36 @@ https://arxiv.org/abs/2310.11511
 
 ## 15. Scope Status
 
-**Version 1.0 — Planning Baseline**
+**Version 1.1 — Approved Three-Experiment Scope**
 
 This document defines the proposed experimental scope before implementation.
 
 Technical choices, sample size, and evaluation procedures may be refined as development progresses, provided changes are documented and the core research comparison remains consistent.
+
+
+## 16. Approved research scope — November 12, 2026
+
+DL-002 extends the original A/B scope without changing its controls or scoring definitions.
+
+Research questions:
+
+1. Does verification improve correctness and support enough to justify hosted inference overhead (original primary question)?
+2. Does bounded adaptive retrieval improve reliability and coverage relative to A/B, at what computational cost?
+3. How do equivalent sequential Python, parallel Python and local PySpark document-processing operations scale, including startup costs?
+4. How do complete A/B/C pipelines trade reliability against end-to-end latency, sequential throughput, failures and cost?
+
+Required experiments and deliverables:
+
+| Experiment | Required comparison and artifacts |
+|---|---|
+| 1 — Cloud LLM inference and answer reliability | A/B/C outputs, independent rubric scores, coverage and abstention categories, per-call request latency, calls, input/output tokens and estimated cost |
+| 2 — Document-processing scalability | Sequential Python / parallel Python / local PySpark; workload manifests, output-equivalence checks, elapsed time, documents/pages per second, speedup and startup/scheduling overhead; resources where feasible |
+| 3 — End-to-end RAG system performance | Common A/B/C workload, full component timelines, API waits, total calls/tokens/cost, sequential throughput, failure/timeout rates and reliability tradeoffs; reuse Experiment 1 records |
+
+System C retrieves initially, assesses sufficiency without gold annotations, makes at most one corrective retrieval, generates from final evidence and applies B's verification policy. Unlike A/B, B/C changes evidence and generation; no isolated verification-effect claim is valid for B/C. All systems use the same questions, source corpus and consistent model settings.
+
+The course deliverable is all three controlled, reproducible experiments plus analysis, repository and PRWd paper. Twelve questions (7 AMD, 5 PepsiCo) remain the pilot; approximately 20 is optional, and the full benchmark is unnecessary. The five-question development subset must be recorded; overlap with the 12 requires transparent disclosure, not a held-out claim.
+
+Document processing, hosted inference services, parallel scheduling overhead, scalability and pipeline performance provide the cloud computing connection. Local Spark requires a justified benchmark, not claims of cloud cluster execution. Actual cloud compute deployment is optional.
+
+Keep document processing, retrieval, inference and evaluation behind simple module boundaries; see [architecture](architecture.md). Future datasets, parsers, chunking, hybrid retrieval, reranking, embeddings, hosted/local models, structured validation, model-behavior evaluation, other ML workflows, larger processing, cloud deployment, external integrations and orchestration are independent extensions, not semester requirements. No fine-tuning, production web infrastructure, autonomous agent frameworks or extra benchmarks are required.
