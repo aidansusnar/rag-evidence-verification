@@ -5,7 +5,7 @@
 
 This repository contains an individual Cloud Computing research project investigating whether evidence verification improves the reliability of Retrieval-Augmented Generation (RAG) on financial questions.
 
-The experiment compares baseline RAG against evidence-verified RAG using FinanceBench.
+The approved course scope compares Systems A (standard), B (evidence-verified), and C (adaptive) using FinanceBench across three experiments: cloud inference/reliability, document-processing scalability, and end-to-end performance.
 
 Read the following documents before making significant changes:
 
@@ -13,6 +13,10 @@ Read the following documents before making significant changes:
 - `docs/project_scope.md`
 - `docs/experiment_plan.md`
 - `docs/decision_log.md`
+- `docs/evaluation_protocol.md`
+- `docs/current_status.md`
+- `docs/architecture.md`
+- `docs/reproducibility.md`
 
 ## 1. Privacy and Sensitive Information
 
@@ -32,6 +36,7 @@ Read the following documents before making significant changes:
 - Do not add unnecessary dependencies.
 - Keep generated experiment outputs separate from source code.
 - Prefer small, reviewable changes.
+- Inspect Git status first and preserve unrelated user edits.
 
 ## 3. Research Integrity
 
@@ -39,7 +44,7 @@ Read the following documents before making significant changes:
 - Clearly distinguish implemented features from proposed features.
 - Do not claim that a system has been tested unless tests were actually executed.
 - Preserve benchmark reference answers for evaluation only.
-- Do not expose gold answers or annotated gold evidence to generation or verification prompts.
+- Do not expose gold answers or annotated gold evidence to generation, retrieval-sufficiency, corrective retrieval or verification prompts. Keep runtime records separate from evaluation labels.
 - Keep baseline and verified RAG comparisons consistent.
 - Report failures and limitations accurately.
 
@@ -55,7 +60,9 @@ The baseline and verified configurations should use:
 
 The verified configuration may add verification and at most one revision attempt, subject to the finalized experimental design.
 
-Record latency and token usage separately for generation, verification, and revision where possible.
+System C may retrieve different evidence, with at most one corrective retrieval, then generation and the established verification policy. B/C compares architectures, not the isolated verification effect.
+
+The current protocol permits one verifier pass, with revision inside that pass; a separate revision call requires a documented protocol change. Record stage timings, request attempts, tokens, costs and failures. Reuse Experiment 1 records for Experiment 3; do not duplicate hosted calls. Validate equivalent processing outputs for Experiment 2; local PySpark is not a cloud cluster.
 
 ## 5. Coding Conventions
 
@@ -67,6 +74,8 @@ Record latency and token usage separately for generation, verification, and revi
 - Add tests for important processing and evaluation functions.
 - Avoid unnecessary frameworks or infrastructure.
 - Document dependencies in `requirements.txt`.
+- Preserve simple boundaries between processing, retrieval, inference, evaluation and run storage as described in `docs/architecture.md`.
+- Run relevant available tests before reporting completion; distinguish diagnostics from assertion-based tests and report unavailable checks.
 
 ## 6. Documentation
 
@@ -98,7 +107,7 @@ Do not introduce:
 - Hadoop or Spark without a clear technical need.
 - Unnecessary additional benchmarks.
 
-The initial experiment uses 12 FinanceBench questions from AMD and PepsiCo 2022 Form 10-K reports.
+The initial experiment uses 12 FinanceBench questions from AMD and PepsiCo 2022 Form 10-K reports. Local PySpark has a defined role in the required scalability experiment. Future extension points are optional, not current deliverables. Keep implementation status tied to code and executed checks.
 
 ## 9. Communication
 
