@@ -1,5 +1,29 @@
 # Reduced course project decision log
 
+
+
+## CP-004 · 2026-11-17 · Synchronization audit and request timing clarification
+
+| Field | Entry |
+|---|---|
+| **Decision** | Preserve approved scope and existing code; add HTTP request timing separately from whole-call bookkeeping time and document the audit without live requests. |
+| **Context** | User requested item-by-item alignment verification and only small necessary fixes. |
+| **Alternatives considered** | Treat mocked execution as live validation; reopen actual credentials; redesign architecture. None is needed. |
+| **Evidence** | Ten course tests and six shared extraction tests pass; AMD dry run gives 286 passages for the frozen three IDs. Ignore/untracked checks passed for .env without opening it. No real hosted-result file or spending ledger exists. |
+| **Remaining risks** | Actual credentials, remote responses and failure-path usage remain unverified. Literature/paper, source provenance details and final instructor rubric remain outstanding. |
+| **Outcome** | Added alignment_checkpoint.md, clarified README/plan and added api_latency_seconds to successful call records with assertions. All checkpoint modifications confined to course_project; no paid calls, installs, commits or pushes. |
+
+## CP-003 · 2026-11-17 · OpenAI integration with an approval gate and cumulative budget
+
+| Field | Entry |
+|---|---|
+| **Decision** | Integrate OpenAI gpt-4.1-mini for both conditions using standard-library HTTPS, temperature 0, 600-token output cap, 60-second timeout and no automatic retries. Load only OPENAI_API_KEY from the ignored local .env. |
+| **Context** | User selected the model and a $2 maximum including tests/retries, explicitly withholding approval for paid calls. All changes confined to this folder. |
+| **Alternatives considered** | Add SDK/dotenv dependencies; make live test requests; use an in-memory per-run budget. None is needed or authorized. |
+| **Evidence** | Ten local tests passed with fake keys/mocked transport; real PDF dry run succeeded without key loading or requests. Official API/model documentation checked for request fields and pricing. |
+| **Remaining risks** | No live access, provider response, or quality outcome validated. Byte-based reservations and token prices estimate this adapter's usage, not account-wide billing. Persist the ledger and recheck prices before future runs. |
+| **Outcome** | Added adapter, durable cumulative reservations/settlement, exclusive experiment lock, explicit --allow-paid gate, baseline checkpoint before verification and hosted run command. Current six-call heuristic estimate $0.0075; deliberately loose preflight allowance $0.5764. No paid calls, installs, commits or uploads occurred. |
+
 ## CP-002 · 2026-11-17 · Implement local three-question preparation and retrieval
 
 | Field | Entry |

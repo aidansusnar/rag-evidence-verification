@@ -1,4 +1,4 @@
-"""Provider-independent course experiment. No network code or gold-label loading."""
+"""Small controlled course experiment. Hosted calls require an explicit run flag."""
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
@@ -110,6 +110,9 @@ def measured_call(client, text):
         if not isinstance(response.get('text'), str) or not response['text'].strip():
             raise ValueError('Empty model response')
         record['text'] = response['text']
+        for key in ('estimated_cost_usd', 'reserved_cost_usd', 'model', 'response_id', 'api_latency_seconds'):
+            if key in response:
+                record[key] = response[key]
         for key in ('input_tokens', 'output_tokens'):
             value = response.get(key)
             if value is not None and (type(value) is not int or value < 0):
@@ -122,12 +125,19 @@ def measured_call(client, text):
     return record
 
 
-def run_pair(question, evidence, retrieval_seconds, client):
+def run_pair(question, evidence, retrieval_seconds, client, checkpoint=None):
     record = {'question': runtime_question(question), 'evidence': evidence,
               'retrieval_seconds': retrieval_seconds, 'prompt_version': 'v1'}
     record['baseline'] = measured_call(client, prompt(question, evidence))
+    if checkpoint is not None:
+        checkpoint({'event': 'baseline_saved', **record})
+    record['baseline_workflow_seconds'] = retrieval_seconds + record['baseline']['latency_seconds']
+    base_usage = [record['baseline'].get(k) for k in ('input_tokens', 'output_tokens')]
+    record['baseline_workflow_tokens'] = sum(base_usage) if all(v is not None for v in base_usage) else None
     if 'error' in record['baseline']:
         record['verification'] = {'error': 'SkippedBaselineFailure'}
+        record['verified_workflow_seconds'] = None
+        record['verified_workflow_tokens'] = None
         return record
     draft = record['baseline']['text']
     record['verification'] = measured_call(client, prompt(question, evidence, draft))
@@ -169,6 +179,8 @@ def prepare():
 def dry_run():
     from src.extraction import extract_pdf
     prepared = json.loads((HERE / 'local/questions.json').read_text())
+    if [q.get('question_id') for q in prepared['questions']] != QUESTION_IDS:
+        raise ValueError('Expected frozen three-question selection')
     start = perf_counter()
     corpus = passages(extract_pdf(ROOT / 'data/pdfs/AMD_2022_10K.pdf', document_id=DOCUMENT))
     processing = perf_counter() - start
@@ -187,14 +199,63 @@ def dry_run():
         'dirty': dirty, 'settings': SETTINGS, 'benchmark_sha256': prepared['benchmark_sha256'],
         'source_sha256': corpus[0]['source_sha256'] if corpus else None,
         'processing_seconds': processing, 'records': records})
+    from course_project.openai_client import reservation, cost
+    # Worst-case verifier draft: 600 tokens * up to 128 bytes/token, plus JSON escaping.
+    draft_bound = 'x' * (600 * 128 * 6)
+    upper = sum(reservation(r['baseline_prompt']) + reservation(prompt(r['question'], r['evidence'], draft_bound)) for r in records)
+    typical = sum(cost(len(r['baseline_prompt'].encode()) / 4, 300) + cost((len(r['baseline_prompt'].encode()) / 4 + 450), 300) for r in records)
     print(f'Local dry run complete: {len(corpus)} passages, {len(records)} questions. No model calls.')
+    print(f'Heuristic six-call estimate: ${typical:.4f}; conservative preflight allowance: ${upper:.4f}.')
+    return records, upper, f'dry-run-{stamp}.json'
+
+
+def hosted_run(approved):
+    if not approved:
+        raise ValueError('Paid execution requires --allow-paid; obtain user approval first')
+    import fcntl
+    from course_project.openai_client import OpenAIClient, load_key, spent, LIMIT, MODEL, GENERATION, PRICING
+    local = HERE / 'local'
+    local.mkdir(exist_ok=True)
+    with (local / 'experiment.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        records, upper, manifest = dry_run()
+        ledger = local / 'spending.jsonl'
+        if spent(ledger) + upper > LIMIT:
+            raise ValueError('Insufficient remaining budget for conservative preflight allowance')
+        client = OpenAIClient(load_key(HERE / '.env'), ledger)
+        stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+        output = HERE / f'results/experiment-{stamp}.jsonl'
+        # Exclusive creation; flush each result so earlier questions survive later errors.
+        with output.open('x') as stream:
+            stream.write(json.dumps({'run_id': stamp, 'model': MODEL, 'generation': GENERATION,
+                                    'pricing': PRICING, 'budget_limit_usd': LIMIT,
+                                    'dry_run_manifest': manifest, 'automatic_retries': 0}) + '\n')
+            stream.flush()
+            def checkpoint(event):
+                import os
+                stream.write(json.dumps(event) + '\n')
+                stream.flush()
+                os.fsync(stream.fileno())
+            for row in records:
+                result = run_pair(row['question'], row['evidence'], row['retrieval_seconds'], client, checkpoint)
+                stream.write(json.dumps(result) + '\n')
+                stream.flush()
+        print(f'Experiment saved. Cumulative estimated/reserved spending: ${spent(ledger):.4f} of ${LIMIT:.2f}.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['prepare', 'dry-run'])
+    parser.add_argument('command', choices=['prepare', 'dry-run', 'run'])
+    parser.add_argument('--allow-paid', action='store_true', help='explicit execution gate; requires prior user approval')
     args = parser.parse_args()
-    (prepare if args.command == 'prepare' else dry_run)()
+    try:
+        if args.command == 'run':
+            hosted_run(args.allow_paid)
+        else:
+            (prepare if args.command == 'prepare' else dry_run)()
+    except Exception as exc:
+        # Never echo provider exceptions or environment file contents.
+        parser.exit(1, f'Execution stopped ({type(exc).__name__}); no automatic retry.\n')
 
 
 if __name__ == '__main__':
