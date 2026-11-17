@@ -1,5 +1,17 @@
 # Reduced course project decision log
 
+## CP-002 · 2026-11-17 · Implement local three-question preparation and retrieval
+
+| Field | Entry |
+|---|---|
+| **Decision** | Fix AMD and the first three exact-document IDs in ascending order; implement 300-word page-bounded windows, 50-word overlap, top-three TF-IDF cosine ranking and provider-independent A/B call handling. |
+| **Context** | User supplied a master implementation prompt authorizing safe local implementation while requiring provider selection before provider-specific integration. Exactly three questions supersede CP-001's optional five-question allowance. |
+| **Alternatives considered** | Embeddings, larger samples, or selecting questions based on model outcomes; all excluded. |
+| **Evidence** | Five synthetic tests passed. Local AMD dry run produced 286 passages and records for three questions with no API calls. Existing six extraction tests also passed. |
+| **Remaining risks** | Hosted client and end-to-end hosted persistence are not implemented; provider/model/budget and transfer authorization remain pending. No quality scores exist; table fidelity and lexical relevance remain limitations. |
+| **Outcome** | Shared extraction reused without modification; runtime questions contain no gold fields; generated files ignored and uniquely named. Added course-specific assistant guidance and concise parent entry-point links, preserving the larger roadmap. |
+
+
 Newest decisions first. This log applies only to `course_project/`; the original research log and larger plan remain intact.
 
 ## CP-001 · 2026-11-17 · Separate a minimal A/B course deliverable

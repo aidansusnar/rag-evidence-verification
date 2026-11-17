@@ -1,5 +1,7 @@
 # Evaluating Reliability and Computational Tradeoffs in Financial RAG Systems
 
+> **Current course deliverable:** Work under [`course_project/`](course_project/README.md) follows its separately authorized three-question A/B scope and local instructions. The larger research roadmap below is preserved for future work; do not apply its A/B/C or scalability deliverables to the course folder.
+
 A small, reproducible study of evidence verification, adaptive retrieval, hosted inference cost, document-processing scalability and end-to-end performance for financial question answering.
 
 > **Status (November 13, 2026): Reusable PDF extraction implemented and tested.** Systems A, B, C and all three experimental runners remain unimplemented. See [current status](docs/current_status.md).

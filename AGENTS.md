@@ -1,6 +1,8 @@
 
 # AGENTS.md — RAG Evidence Verification
 
+> **Current course deliverable:** Work under [`course_project/`](course_project/README.md) follows its separately authorized three-question A/B scope and local instructions. The larger research roadmap below is preserved for future work; do not apply its A/B/C or scalability deliverables to the course folder.
+
 ## Project Overview
 
 This repository contains an individual Cloud Computing research project investigating whether evidence verification improves the reliability of Retrieval-Augmented Generation (RAG) on financial questions.

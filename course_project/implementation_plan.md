@@ -1,6 +1,6 @@
 # Reduced implementation plan
 
-Draft v0.1 · November 17, 2026. Everything below is proposed unless explicitly described as existing. No pipeline code is added in this setup.
+Version 0.2 · November 17, 2026. Local preparation, retrieval, prompts and provider-independent paired-call functions now exist in `pipeline.py`; five synthetic tests and the local AMD dry run passed. Hosted integration, real inference, scoring and paper remain pending. The sections below retain the plan; this status distinguishes completed local work from future hosted work.
 
 ## Retrieval and reproducibility
 
@@ -16,7 +16,7 @@ Lexical retrieval can miss synonyms and split financial tables. These are limita
 
 | Step | Deliverable and completion condition | Estimate |
 |---|---|---|
-| 1. Freeze inputs | Confirm AMD source and provenance; choose three questions by stable ID order among exact-document matches, without inspecting labels; store IDs, PDF/benchmark hashes and selection rule. Allow five only if decided before runs. Export runtime fields through an explicit allowlist: ID, question text, document ID. Keep labels in a separate evaluation-only artifact. | 0.5–1 h |
+| 1. Freeze inputs | Confirm AMD source and provenance; choose three questions by stable ID order among exact-document matches, without inspecting labels; store IDs, PDF/benchmark hashes and selection rule. The finalized course scope fixes exactly three questions. Export runtime fields through an explicit allowlist: ID, question text, document ID. Keep labels in a separate evaluation-only artifact. | 0.5–1 h |
 | 2. Local processing/retrieval | Implement passage preparation and ranking here using the shared extractor; freeze settings; inspect financial text; test deterministic ranking, page provenance, empty/zero-match cases and figure preservation with synthetic fixtures. | 2–3 h |
 | 3. A/B demonstration | After provider/budget/transfer authorization, implement one small inference adapter and runner. Freeze prompts, model/settings and token limits. Generate A once; B consumes its saved exact draft and ordered evidence. Test gold-field exclusion, exact A/B reuse and accept/revise/abstain handling with fake responses. | 2–3 h |
 | 4. Run and score | Run all frozen questions once, score manually after outputs are saved, and create a small paired table. Preserve failures; do not rerun to obtain nicer results. | 1–2 h |
@@ -30,7 +30,7 @@ Store local JSON/JSONL using the standard library. Record source and question ID
 
 Use monotonic timers for retrieval, generation, and verification. A time = retrieval + generation; B time = A time + verification. Keep one-time PDF preparation separate. Record provider-reported input/output tokens per call; missing usage is unknown, not zero. B logical tokens include A plus verification, but actual billing counts shared generation once. Cost is optional and requires a verified pricing source/date.
 
-For three to five questions, plan six to ten successful hosted calls total, with no separate revision call. Proposed initial policy: no automatic retries; finite provider timeout and output-token cap chosen before execution. Log failed attempts and any later authorized rerun separately. A generation failure prevents that question's verifier call and remains in the final table. Malformed verifier output is a failure, not an invented decision.
+For exactly three questions, plan six successful hosted calls total, with no separate revision call. Proposed initial policy: no automatic retries; finite provider timeout and output-token cap chosen before execution. Log failed attempts and any later authorized rerun separately. A generation failure prevents that question's verifier call and remains in the final table. Malformed verifier output is a failure, not an invented decision.
 
 ## Manual rubric v0.1
 
@@ -55,4 +55,4 @@ Start with the RAG and FinanceBench references already listed in the parent READ
 - Finite timeout, output-token caps, and fixed generation settings supported by that model.
 - Exact submission date, final rubric, and word-count treatment of references/code when available. These do not block local processing work.
 
-No installation, hosted call, or upload is part of this documentation task. Future commands will be documented only after implementation and execution checks.
+No installation, hosted call, or upload occurred. Executed local commands are documented in README. Provider-specific integration is pending the requested user decision. See `paper_outline.md` for verified reference starting points and the writing plan. Source URLs/retrieval dates and redistribution review still require provenance confirmation; no dataset is published.
