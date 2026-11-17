@@ -1,5 +1,16 @@
 # Reduced course project decision log
 
+## CP-005 · 2026-11-17 · Record PySpark feasibility without approving integration
+
+| Field | Entry |
+|---|---|
+| **Decision** | Retain the implemented Python retrieval and current course scope. Record local PySpark preprocessing/retrieval as a possible addition with caveats, awaiting explicit implementation approval. Recording this assessment does not authorize Spark integration or paid inference. |
+| **Context** | The user explored a stronger hands-on coursework connection while preserving the three AMD questions, exact A/B evidence/draft reuse, gpt-4.1-mini, six planned calls and $2 ceiling. The user requested retaining the assessment in the repository. |
+| **Alternatives considered** | Keep Spark optional (recommended given limited time); add Spark DataFrame tokenization, term frequencies and lexical ranking to the real pipeline while preserving Python as the reference. A separate unrelated Spark demonstration or larger scalability study would add scope without serving this comparison. |
+| **Evidence** | Installed PySpark 4.2.0 and Java 17 detected. Initial sandbox check could not bind a localhost socket. Outside the sandbox, the default Python 3.9 worker failed; explicitly setting process-local PYSPARK_PYTHON to the application's Python 3.14 interpreter allowed a synthetic DataFrame group/count/order operation to pass. That single diagnostic observed about 1.991 seconds startup and 1.568 seconds first-job execution; these are not retrieval benchmarks or evidence of speedup. No research data or API was used. [Spark 4.2 requirements](https://spark.apache.org/docs/4.2.0/index.html) were consulted. |
+| **Remaining risks** | No Spark retrieval is implemented, and equivalence/performance on the three questions is untested. Floating-point aggregation can affect near-tie ranking. The environment emitted a pandas compatibility warning; avoid pandas-dependent features unless separately checked. Spark adds setup and startup overhead. Local execution demonstrates Spark transformations, not Hadoop MapReduce, multi-node scalability or cloud infrastructure deployment. |
+| **Outcome** | No code, dependency or global environment changes. If approved later, minimally add spark_retrieval.py and equivalence tests; connect it through pipeline.py; record dependency/environment instructions and update course documentation. Preserve Python tokenization, raw-TF/smoothed-IDF cosine scoring, top-three positive scores, page/word-offset tie-breaking, exact passage text and metadata. Require identical passage IDs and order for all three frozen questions before selecting Spark for inference; document discrepancies rather than silently changing evidence. Keep extraction/chunking in existing Python code, measure Spark startup separately, and preserve all existing decisions. |
+
 
 
 ## CP-004 · 2026-11-17 · Synchronization audit and request timing clarification
