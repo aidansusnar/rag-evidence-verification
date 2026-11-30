@@ -1,7 +1,9 @@
 """Minimal OpenAI transport and persistent conservative spending reservations."""
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
+from urllib.error import HTTPError
 import urllib.request
 from time import perf_counter
 
@@ -76,30 +78,88 @@ class OpenAIClient:
             data=json.dumps(payload).encode(),
             headers={'Authorization': 'Bearer ' + self._key, 'Content-Type': 'application/json'},
             method='POST')
-        with urllib.request.build_opener(NoRedirect).open(request, timeout=60) as response:
-            return json.load(response)
+        try:
+            response = urllib.request.build_opener(NoRedirect).open(request, timeout=60)
+        except HTTPError as exc:
+            response = exc
+        with response:
+            status = response.status
+            request_id = response.headers.get('x-request-id')
+            try:
+                return status, request_id, response.read(), None
+            except (OSError, HTTPException) as exc:
+                return status, request_id, None, type(exc).__name__
 
-    def __call__(self, text):
-        reserved = reservation(text)
-        if spent(self.ledger) + reserved > LIMIT:
-            raise RuntimeError('Experiment budget exhausted')
-        # Durable reservation BEFORE sending; failures/interruptions retain it.
-        append_event(self.ledger, {'event': 'reserve', 'usd_delta': reserved})
-        payload = {'model': MODEL, **GENERATION, 'messages': [{'role': 'user', 'content': text}]}
-        start = perf_counter()
-        response = self.transport(payload)
-        api_latency = perf_counter() - start
-        usage = response.get('usage') or {}
-        it, ot = usage.get('prompt_tokens'), usage.get('completion_tokens')
-        valid = all(type(v) is int and v >= 0 for v in (it, ot))
-        actual = cost(it, ot) if valid else None
-        if actual is not None:
-            append_event(self.ledger, {'event': 'settle', 'usd_delta': actual - reserved,
-                                      'input_tokens': it, 'output_tokens': ot})
-        choice = response['choices'][0]
-        if choice.get('finish_reason') != 'stop':
-            raise ValueError('Incomplete model response')
-        return {'text': choice['message']['content'], 'input_tokens': it if valid else None,
-                'output_tokens': ot if valid else None, 'estimated_cost_usd': actual,
-                'reserved_cost_usd': reserved, 'api_latency_seconds': api_latency, 'model': response.get('model', MODEL),
-                'response_id': response.get('id')}
+    def __call__(self, text, *, on_attempt=None):
+        record = {'attempted': False, 'api_latency_seconds': None, 'http_status': None,
+                  'input_tokens': None, 'output_tokens': None, 'provider_total_tokens': None,
+                  'estimated_cost_usd': None, 'reserved_cost_usd': None, 'model': None,
+                  'provider_request_id': None, 'response_id': None, 'finish_reason': None}
+        phase = 'budget'
+        try:
+            reserved = reservation(text)
+            if spent(self.ledger) + reserved > LIMIT:
+                return {**record, 'error': 'BudgetExceeded', 'error_phase': phase}
+            # Durable reservation before sending; failures and interruptions retain it.
+            append_event(self.ledger, {'event': 'reserve', 'usd_delta': reserved})
+            record['reserved_cost_usd'] = reserved
+            payload = {'model': MODEL, **GENERATION, 'messages': [{'role': 'user', 'content': text}]}
+            phase = 'checkpoint'
+            if on_attempt is not None:
+                on_attempt(reserved)
+            phase = 'transport'
+            start = perf_counter()
+            record['attempted'] = True
+            try:
+                status, request_id, body, read_error = self.transport(payload)
+            finally:
+                record['api_latency_seconds'] = perf_counter() - start
+            record.update(http_status=status, provider_request_id=request_id)
+            if read_error is not None:
+                return {**record, 'error': read_error, 'error_phase': phase}
+            if not 200 <= status < 300:
+                record.update(error='HTTPError', error_phase=phase)
+
+            phase = 'response'
+            response = json.loads(body)
+            if not isinstance(response, dict):
+                raise ValueError('Expected provider response object')
+            for field, key in (('model', 'model'), ('response_id', 'id')):
+                if isinstance(response.get(key), str):
+                    record[field] = response[key]
+            usage = response.get('usage')
+            if isinstance(usage, dict):
+                for field, key in (('input_tokens', 'prompt_tokens'), ('output_tokens', 'completion_tokens'),
+                                   ('provider_total_tokens', 'total_tokens')):
+                    count = usage.get(key)
+                    if type(count) is int and count >= 0:
+                        record[field] = count
+            if 'error' not in record:
+                choice = response['choices'][0]
+                reason = choice.get('finish_reason')
+                if isinstance(reason, str):
+                    record['finish_reason'] = reason
+                message = choice.get('message')
+                if isinstance(message, dict) and isinstance(message.get('content'), str):
+                    record['text'] = message['content']
+                if record['finish_reason'] != 'stop':
+                    record.update(error='IncompleteModelResponse', error_phase=phase)
+                elif not record.get('text', '').strip():
+                    record.update(error='EmptyModelResponse', error_phase=phase)
+        except Exception as exc:
+            if 'error' not in record:
+                record.update(error=type(exc).__name__, error_phase=phase)
+            # Store error types only. Provider messages may contain request data.
+
+        it, ot = record['input_tokens'], record['output_tokens']
+        if None not in (it, ot):
+            actual = cost(it, ot)
+            record['estimated_cost_usd'] = actual
+            try:
+                append_event(self.ledger, {'event': 'settle', 'usd_delta': actual - reserved,
+                                          'input_tokens': it, 'output_tokens': ot})
+            except OSError as exc:
+                record['accounting_error'] = type(exc).__name__
+                if 'error' not in record:
+                    record.update(error='LedgerSettlementFailure', error_phase='budget')
+        return record
