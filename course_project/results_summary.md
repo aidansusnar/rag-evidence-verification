@@ -20,6 +20,22 @@ Both conditions answered 1/3 questions correctly. Their single substantive answe
 
 Mean B workflow latency was **6.172976 s** per question. It sums retrieval and the measured baseline and verifier calls. It excludes one-time PDF processing, the separate baseline checkpoint, verifier parsing, and final record persistence. API latency covers the HTTP request and response read. Cost estimates use reported token usage at the configured rates of $0.40 per million input tokens and $1.60 per million output tokens.
 
+## Figures
+
+- [API latency by question](figures/api_latency.png) stacks baseline and additional verification API time. Each bar uses HTTP request latency only.
+- [Token usage by question](figures/token_usage.png) stacks baseline and additional verification input plus output tokens.
+
+Both figures mark the third verifier request, which returned HTTP 200 before the response failed JSON parsing.
+
+From the repository root, install the optional plotting dependency and regenerate the figures:
+
+```bash
+python -m pip install -r course_project/scripts/requirements-figures.txt
+python -B course_project/scripts/generate_graphs.py
+```
+
+The generator writes PNG and SVG files to `course_project/figures/`. It uses the saved run when available and the published measurements in a public checkout. It runs offline.
+
 ## Frozen inputs and retrieval
 
 The three questions were the first three exact matches for `AMD_2022_10K` in ascending FinanceBench ID order. PyMuPDF 2.0 extracted 121 pages and yielded 286 passages after chunking. The retriever uses page-bounded 300-word windows with 50-word overlap and selects the top three positive TF-IDF cosine scores. Ties break by zero-based PDF page index and word offset.

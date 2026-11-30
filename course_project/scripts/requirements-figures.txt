@@ -1,0 +1,2 @@
+# Optional dependency for generate_graphs.py
+matplotlib==3.11.0
