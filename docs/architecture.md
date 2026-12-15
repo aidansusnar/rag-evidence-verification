@@ -1,10 +1,10 @@
 # Research application architecture
 
-Approved design, November 12, 2026. Reusable extraction now exists in `src/extraction.py` (November 13); the remaining interfaces below are planned Python boundaries. See [scope](project_scope.md), [protocol](evaluation_protocol.md), and [status](current_status.md).
+This November 12, 2026 design describes the broader research architecture. The shared [PDF extractor](../src/extraction.py) was implemented on November 13. The [course implementation](../course_project/README.md) uses that extractor in a smaller A/B pipeline. See the broader [scope](project_scope.md), [protocol](evaluation_protocol.md), and [status snapshot](current_status.md).
 
 ## Components and interfaces
 
-Use simple functions and serializable records before introducing classes or frameworks. The initial interface may be a CLI; no CLI currently exists.
+The proposed research components use simple functions and serializable records. The course CLI is implemented in [`course_project/pipeline.py`](../course_project/pipeline.py).
 
 | Boundary | Input → output | Responsibility |
 |---|---|---|
@@ -59,10 +59,6 @@ flowchart TD
 C's initial retrieval can reuse a compatible recorded result for efficiency, but this is not an A/B control requirement. Record whether reused and its logical cost; C's final evidence/draft may differ. B cannot independently retrieve or regenerate A's draft. C gets only one correction and the same one-pass verification policy. B/C changes evidence as well as generation and cannot isolate verification.
 
 Instrument local stages and each hosted request separately. A/B logical totals include shared work, while actual billing counts it once. Experiments 1 and 3 use the same records. Offline ingestion/index construction is separate from online query timing, with cold initialization disclosed.
-
-## Diagram placeholder
-
-Expected asset: `docs/architecture/financial-rag-system.png`. It is absent as of this audit; no image was created. README references this placeholder and this Mermaid description. If supplied later, verify that it shows exact A/B reuse, bounded C correction, gold isolation, and the distinction between local Spark and cloud inference. Do not silently alter a supplied image.
 
 ## Extension boundaries
 

@@ -1,0 +1,13 @@
+Offline summary of recorded run 20261129T234510795704Z
+Question               Baseline    Verified    Verifier result
+financebench_id_00222  abstention  abstention  ACCEPT
+financebench_id_00563  answer      answer      ACCEPT
+financebench_id_00757  abstention  failure     JSONDecodeError (HTTP 200)
+Baseline  1/3 correct, 1/1 substantive answers fully supported
+Verified  1/3 correct, 1/1 substantive answers fully supported
+Mean API latency       2.85 s baseline, 3.30 s additional verifier
+Mean workflow time     2.87 s baseline, 6.17 s verified
+Baseline tokens             5,496
+Additional verifier tokens  6,429
+Combined tokens             11,925
+Estimated six-request cost  $0.0062016

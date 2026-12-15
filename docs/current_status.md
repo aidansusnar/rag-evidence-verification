@@ -1,6 +1,6 @@
-# Current status
+# Broader research status snapshot
 
-Snapshot: November 13, 2026. This file describes observed implementation, not experimental outcomes.
+This November 13, 2026 snapshot records the broader research project at the extraction milestone. The separate [DSCI-D 416 course experiment](../course_project/README.md) subsequently reached a scored hosted run and includes its own CLI, results, and offline reproduction.
 
 ## Repository milestone (November 12 audit baseline)
 

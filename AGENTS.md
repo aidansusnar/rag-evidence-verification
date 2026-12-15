@@ -5,9 +5,9 @@
 
 ## Project Overview
 
-This repository contains an individual Cloud Computing research project investigating whether evidence verification improves the reliability of Retrieval-Augmented Generation (RAG) on financial questions.
+The completed DSCI-D 416 project under `course_project/` compares standard and evidence-verified RAG on three AMD FinanceBench questions. It uses local lexical retrieval and one additional hosted verification request.
 
-The approved course scope compares Systems A (standard), B (evidence-verified), and C (adaptive) using FinanceBench across three experiments: cloud inference/reliability, document-processing scalability, and end-to-end performance.
+The broader research roadmap proposes Systems A (standard), B (evidence-verified), and C (adaptive) across three experiments covering hosted inference, document-processing scalability, and end-to-end performance.
 
 Read the following documents before making significant changes:
 
@@ -109,7 +109,7 @@ Do not introduce:
 - Hadoop or Spark without a clear technical need.
 - Unnecessary additional benchmarks.
 
-The initial experiment uses 12 FinanceBench questions from AMD and PepsiCo 2022 Form 10-K reports. Local PySpark has a defined role in the required scalability experiment. Future extension points are optional, not current deliverables. Keep implementation status tied to code and executed checks.
+The broader research pilot proposes 12 FinanceBench questions from AMD and PepsiCo 2022 Form 10-K reports. Local PySpark has a proposed role in that research plan’s scalability experiment. Keep implementation status tied to code and executed checks.
 
 ## 9. Communication
 

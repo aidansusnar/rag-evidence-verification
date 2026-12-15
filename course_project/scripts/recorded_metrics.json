@@ -1,0 +1,96 @@
+{
+  "run_id": "20261129T234510795704Z",
+  "pricing_usd_per_million": {
+    "input": "0.4",
+    "output": "1.6"
+  },
+  "cases": [
+    {
+      "question_id": "financebench_id_00222",
+      "retrieval_seconds": 0.012665207963436842,
+      "baseline": {
+        "api_latency_seconds": 4.050552582950331,
+        "latency_seconds": 4.052991584059782,
+        "input_tokens": 1460,
+        "output_tokens": 213
+      },
+      "verification": {
+        "api_latency_seconds": 3.7155278749996796,
+        "latency_seconds": 3.717575333081186,
+        "input_tokens": 1768,
+        "output_tokens": 240
+      },
+      "verifier_http_status": 200,
+      "verifier_decision": "ACCEPT",
+      "verifier_error": null,
+      "baseline_score": {
+        "outcome": "abstention",
+        "correctness": null,
+        "evidence_support": null
+      },
+      "verified_score": {
+        "outcome": "abstention",
+        "correctness": null,
+        "evidence_support": null
+      }
+    },
+    {
+      "question_id": "financebench_id_00563",
+      "retrieval_seconds": 0.012174415984191,
+      "baseline": {
+        "api_latency_seconds": 2.454316125018522,
+        "latency_seconds": 2.455413124989718,
+        "input_tokens": 1570,
+        "output_tokens": 220
+      },
+      "verification": {
+        "api_latency_seconds": 4.391681874985807,
+        "latency_seconds": 4.393186625093222,
+        "input_tokens": 1897,
+        "output_tokens": 259
+      },
+      "verifier_http_status": 200,
+      "verifier_decision": "ACCEPT",
+      "verifier_error": null,
+      "baseline_score": {
+        "outcome": "answer",
+        "correctness": 1,
+        "evidence_support": 2
+      },
+      "verified_score": {
+        "outcome": "answer",
+        "correctness": 1,
+        "evidence_support": 2
+      }
+    },
+    {
+      "question_id": "financebench_id_00757",
+      "retrieval_seconds": 0.01192158309277147,
+      "baseline": {
+        "api_latency_seconds": 2.0537733329692855,
+        "latency_seconds": 2.055791374994442,
+        "input_tokens": 1915,
+        "output_tokens": 118
+      },
+      "verification": {
+        "api_latency_seconds": 1.8056064170086756,
+        "latency_seconds": 1.8072102080332115,
+        "input_tokens": 2122,
+        "output_tokens": 143
+      },
+      "verifier_http_status": 200,
+      "verifier_decision": null,
+      "verifier_error": "JSONDecodeError",
+      "baseline_score": {
+        "outcome": "abstention",
+        "correctness": null,
+        "evidence_support": null
+      },
+      "verified_score": {
+        "outcome": "failure",
+        "correctness": null,
+        "evidence_support": null
+      }
+    }
+  ]
+}

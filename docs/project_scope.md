@@ -2,13 +2,14 @@
 # Project Scope — Evaluating Reliability and Computational Tradeoffs in Financial RAG Systems
 
 **Project:** Evaluating Reliability and Computational Tradeoffs in Financial RAG Systems
-**Course:** Cloud Computing — Fall 2026
-**Project Type:** Individual Peer Reviewed Project (PRWd)
-**Status:** Planning and preliminary dataset validation
+**Origin:** Cloud Computing — Fall 2026
+**Status:** Broader research planning and preliminary dataset validation
 **Version:** 1.1
 **Last Updated:** November 12, 2026
 
 ---
+
+> This document preserves the broader research roadmap. The completed [DSCI-D 416 course experiment](../course_project/README.md) is a separate three-question AMD A/B study.
 
 ## 1. Project Overview
 
@@ -225,9 +226,7 @@ The required deliverables include System C, the equivalent sequential/parallel/l
 4. A comparison of baseline and verified-RAG results.
 5. A brief analysis of accuracy, evidence support, latency, and token usage.
 6. A documented GitHub repository.
-7. A final PRWd paper meeting the course requirements.
-
-The final paper's format and length will follow the professor's PRWd instructions.
+7. A report describing the broader study’s methods, results, and limitations.
 
 ## 10. Scope Boundaries
 
@@ -396,7 +395,7 @@ Required experiments and deliverables:
 
 System C retrieves initially, assesses sufficiency without gold annotations, makes at most one corrective retrieval, generates from final evidence and applies B's verification policy. Unlike A/B, B/C changes evidence and generation; no isolated verification-effect claim is valid for B/C. All systems use the same questions, source corpus and consistent model settings.
 
-The course deliverable is all three controlled, reproducible experiments plus analysis, repository and PRWd paper. Twelve questions (7 AMD, 5 PepsiCo) remain the pilot; approximately 20 is optional, and the full benchmark is unnecessary. The five-question development subset must be recorded; overlap with the 12 requires transparent disclosure, not a held-out claim.
+The broader roadmap calls for all three controlled experiments and their analyses. Twelve questions (7 AMD, 5 PepsiCo) remain the proposed pilot, with approximately 20 optional. Record the five-question development subset and disclose any overlap with the pilot.
 
 Document processing, hosted inference services, parallel scheduling overhead, scalability and pipeline performance provide the cloud computing connection. Local Spark requires a justified benchmark, not claims of cloud cluster execution. Actual cloud compute deployment is optional.
 

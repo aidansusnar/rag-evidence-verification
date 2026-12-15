@@ -1,6 +1,6 @@
 # Literature and paper preparation
 
-This is an outline, not a completed paper. No experiment findings or conclusions exist.
+Writing notes for the completed November 29, 2026 experiment. Use the [public results summary](results_summary.md), [offline demonstration](README.md#reproduce-the-recorded-results-offline), and [student review provenance](decision_log.md#cp-008--2026-11-29--record-completed-student-review).
 
 ## Literature survey starting points
 
@@ -12,7 +12,7 @@ Primary paper abstracts and bibliographic details verified November 17, 2026; de
 
 Read methods and limitations, then synthesize how retrieval, factual errors, and evidence checking motivate this experiment. These sources provide background, not proof that the proposed verifier works.
 
-## Proposed 500-word allocation
+## Historical 500-word allocation
 
 | Content | Maximum target |
 |---|---:|
@@ -23,14 +23,14 @@ Read methods and limitations, then synthesize how retrieval, factual errors, and
 | Limitations and qualified interpretation | 55 |
 | Title, references and buffer | 105 |
 
-Use at most 500 total words conservatively until the instructor clarifies references and code treatment. Findings remain unwritten until the hosted experiment and manual scoring are complete. Do not force an improvement claim; unchanged answers, failures or harmful revisions are reportable.
+The final rubric superseded this planning allocation. It calls for 600–800 words of explanatory prose, excluding references, source code, and code output. Begin with Purpose, end the explanatory prose with Conclusion, and include executable source, actual output, and academic references in the PDF.
 
-## Submission and peer-review checklist
+## Provisional submission layout
 
-- Confirm exact deadline, final rubric and whether code/references count toward 500 words.
-- Complete the approved six-call experiment with failures preserved; score A and B separately using the frozen manual rubric.
-- Create one small paired-results table from saved records, showing denominators and abstentions.
-- Explain a short code excerpt showing A's saved draft passed to B with identical evidence; verify it matches the working implementation.
-- Cite primary sources and disclose three cases, one report, prior question exposure, single reviewer, table/lexical limitations and model variability.
-- Review public artifacts for credentials and redistribution permissions; raw labels, PDFs and run records remain local.
-- Make the code/run instructions understandable to peers and complete the course's peer reviews when assigned.
+Use a short literature synthesis and paired method, then report outcomes, latency, token use, and limitations. The [results summary](results_summary.md#figures) links both figures. Explain baseline checkpointing and evidence reuse with the pipeline excerpt, and show the standalone offline demonstration with captured output.
+
+## Reporting notes
+
+- Preserve the scored denominators, abstentions, and the customer-concentration parser failure.
+- Cite primary sources and disclose three cases, one report, prior question exposure, one student reviewer with incomplete blinding, table and lexical limitations, and model variability.
+- Keep raw labels, PDFs, and run records local.

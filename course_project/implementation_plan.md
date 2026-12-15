@@ -1,6 +1,6 @@
 # Reduced implementation plan
 
-Version 0.2 · November 17, 2026. Local preparation, retrieval, prompts and provider-independent paired-call functions now exist in `pipeline.py`; five synthetic tests and the local AMD dry run passed. OpenAI integration is now implemented and tested with mocked transport; real inference, scoring and paper remain pending. The sections below retain the plan; this status distinguishes completed local work from future hosted work.
+Post-run status · November 29, 2026. Local implementation, hosted execution, initial rubric v0.1 scoring, and student review are complete. The work sequence below preserves the original plan. See the [public results summary](results_summary.md), [run decision](decision_log.md#cp-007--2026-11-29--record-hosted-run-rubric-scores-and-budget-reconciliation), and [student review provenance](decision_log.md#cp-008--2026-11-29--record-completed-student-review).
 
 ## Retrieval and reproducibility
 
@@ -20,15 +20,15 @@ Lexical retrieval can miss synonyms and split financial tables. These are limita
 | 2. Local processing/retrieval | Implement passage preparation and ranking here using the shared extractor; freeze settings; inspect financial text; test deterministic ranking, page provenance, empty/zero-match cases and figure preservation with synthetic fixtures. | 2–3 h |
 | 3. A/B demonstration | After provider/budget/transfer authorization, implement one small inference adapter and runner. Freeze prompts, model/settings and token limits. Generate A once; B consumes its saved exact draft and ordered evidence. Test gold-field exclusion, exact A/B reuse and accept/revise/abstain handling with fake responses. | 2–3 h |
 | 4. Run and score | Run all frozen questions once, score manually after outputs are saved, and create a small paired table. Preserve failures; do not rerun to obtain nicer results. | 1–2 h |
-| 5. Course write-up | Review a few relevant primary papers, verify citations, write at most 500 words and a small explained code example; check final rubric/deadline and word-count rules when available. | 1.5–3 h |
+| 5. Course write-up | Review relevant primary papers, verify citations, and present the findings with runnable code and recorded output. The final rubric superseded the original 500-word planning limit. | 1.5–3 h |
 
-The original full reduced-project estimate was 8–12 focused hours; local implementation and mocked integration are now complete. Remaining work is authorized execution, manual scoring and the literature/paper/peer-review deliverables; API failures or rubric changes may add time. Three questions are the default time-saving choice. Do not expand scope because outcomes are unchanged or inconclusive.
+The original full reduced-project estimate was 8–12 focused hours. Steps 1–4 have run records, initial scores, and a completed student review. The [offline demo](README.md#reproduce-the-recorded-results-offline) uses the public subset of those measurements and scores.
 
 ## Minimal runtime records
 
-Store local JSON/JSONL using the standard library. Record source and question IDs/hashes, passage settings, ordered passage IDs/text, prompt versions, model/settings, code revision/dirty state, execution date, original A answer, B decision/final answer, and explicit failures. Evaluation labels and scores stay in separate files and are read only after inference ends.
+Store local JSON/JSONL using the standard library. Record source and question IDs/hashes, passage settings, ordered passage IDs/text, prompt versions, model/settings, code revision/dirty state, execution date, original A answer, B decision/final answer, revision passage IDs, and explicit failures. The runtime manifest uses only the allowlisted question fields from the local benchmark. Use benchmark labels only for manual scoring after inference. See the [verifier contract](pipeline.py#L81) and [request recording](pipeline.py#L284).
 
-Use monotonic timers for retrieval, generation, and verification. A time = retrieval + generation; B time = A time + verification. Keep one-time PDF preparation separate. Record HTTP `api_latency_seconds` separately from whole-call `latency_seconds` (including bookkeeping). Record provider-reported input/output tokens per call; missing usage is unknown, not zero. B logical tokens include A plus verification, but actual billing counts shared generation once. Cost is optional and requires a verified pricing source/date.
+Use monotonic timers for retrieval, generation, and verification. A time = retrieval + generation. B time = A time + verification. Keep one-time PDF preparation separate. Record HTTP `api_latency_seconds` separately from whole-call `latency_seconds`, which includes bookkeeping. Preserve each available provider token count independently and retain null for missing usage. B logical tokens include A plus verification. Billing counts shared generation once. Cost is optional and requires a verified pricing source and date.
 
 For exactly three questions, plan six successful hosted calls total, with no separate revision call. Proposed initial policy: no automatic retries; finite provider timeout and output-token cap chosen before execution. Log failed attempts and any later authorized rerun separately. A generation failure prevents that question's verifier call and remains in the final table. Malformed verifier output is a failure, not an invented decision.
 
@@ -46,13 +46,10 @@ For each A/B answer, record scores, passage IDs, evaluator/date and a short rati
 
 ## Literature and paper
 
-Start with the RAG and FinanceBench references already listed in the parent README; verify the primary papers before citing or summarizing them. No literature review has been completed here. Aim for a brief motivation, method, actual observed paired outcomes/overhead, and limitations with references. Until the instructor clarifies exclusions, conservatively keep the full submitted prose and references within 500 words; confirm treatment of the code example.
+The [paper outline](paper_outline.md) lists relevant primary papers and the clarified prose and code requirements. Use the [results summary](results_summary.md) for the observed outcomes, overhead, and measurement limits.
 
-## Decisions needed before hosted execution
+## Remaining reproducibility and submission checks
 
-- Selected: OpenAI gpt-4.1-mini; $2 cumulative ceiling. Implementation and cost estimate are documented in README; live API access has not been tested.
-- Permission to transmit the selected questions and report excerpts to that provider; local materials remain local until explicitly authorized.
-- Configured: 60-second timeout, 600-token output cap, temperature 0 for both conditions, no automatic retries.
-- Exact submission date, final rubric, and word-count treatment of references/code when available. These do not block local processing work.
-
-No installation, hosted call, or upload occurred. Executed local commands are documented in README. OpenAI gpt-4.1-mini was selected and integrated with a $2 ceiling, shared temperature/output settings, secure local key loading and no automatic retries; paid execution remains unapproved. See `paper_outline.md` for verified reference starting points and the writing plan. Source URLs/retrieval dates and redistribution review still require provenance confirmation; no dataset is published.
+- Use the saved artifacts and frozen rubric for analysis. CP-007 records the authorized scope, 401 attempt, connectivity test and six-request run.
+- Keep the initial AI-assisted evaluation and completed student worksheet as separate records. Describe the review as single-student and incompletely blinded. The observed aggregate scores and operational failure are unchanged.
+- The local archive records source and input hashes and identifies the original artifacts. The [public input checksums](results_summary.md#input-checksums) support offline retrieval. Confirm upstream revision and redistribution permissions before sharing original inputs.

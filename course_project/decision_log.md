@@ -1,5 +1,57 @@
 # Reduced course project decision log
 
+## CP-010 · 2026-12-15 · Prepare the public course submission
+
+| Field | Entry |
+|---|---|
+| **Decision** | Use the public results summary and the three-file offline demo as the course submission entry points. Keep the broader research roadmap in its existing location. |
+| **Rationale** | A clean checkout can reproduce the recorded calculations without credentials or access to private artifacts. Separate scope labels distinguish the completed AMD A/B experiment from the proposed A/B/C research. |
+| **Evidence and outcome** | The public [results](results_summary.md) and [offline demo](README.md#reproduce-the-recorded-results-offline) identify scored run `20261129T234510795704Z`. Original inference and evaluation records remain local. |
+
+## CP-009 · 2026-12-14 · Add an offline reproduction for the paper
+
+| Field | Entry |
+|---|---|
+| **Decision** | Provide a standalone Python standard-library script and a compact input derived from scored run `20261129T234510795704Z`. Use the script and its console output for the paper's executable demonstration. |
+| **Context** | The clarified rubric requires executable source and output. Git omits the private run, original evaluation, benchmark and filing. |
+| **Alternatives considered** | The existing figure generator already runs from the published summary with Matplotlib. The standalone script adds workflow means, score counts and estimated cost with no third-party dependency. |
+| **Evidence** | The input retains the original per-stage measurements and reviewed rubric outcomes. The console output reproduces the paired answer outcomes, two ACCEPT decisions, the HTTP 200 parsing failure, and the reported timing, usage and cost. |
+| **Remaining risks** | The demonstration recalculates metrics from saved values. Reproducing retrieval requires the frozen inputs and parser, and a fresh hosted run can produce different outputs and timing. |
+| **Outcome** | See [source](scripts/reproduce_results.py), [input](scripts/recorded_metrics.json) and [captured output](scripts/reproduce_results_output.txt). |
+
+## CP-008 · 2026-11-29 · Record completed student review
+
+| Field | Entry |
+|---|---|
+| **Decision** | Preserve the student’s rubric v0.1 judgments as a separate review record for run `20261129T234510795704Z`. Retain the initial Codex evaluation as the original scoring record. |
+| **Context** | One student reviewer completed the three cases on November 29, 2026. The worksheet describes an interactive review with passage summaries and assistant guidance for some judgments, so blinding was incomplete. |
+| **Alternatives considered** | Keep a separate corroborating record or combine the two assessments. Separate records preserve each reviewer’s judgments and the original application outcomes. |
+| **Evidence** | The worksheet agrees with the initial evaluation on correctness, evidence support and answer type for all six A/B outputs. The quick-ratio abstention was justified and preserved by a valid ACCEPT. The segment-growth answer was correct and fully supported and preserved by a valid ACCEPT. The customer-concentration baseline appropriately abstained. The student judged the raw verifier’s apparent ACCEPT reasonable given the retrieved evidence. The fenced JSON still caused `JSONDecodeError`, leaving no parsed decision or final answer. |
+| **Remaining risks** | One student reviewer, incomplete blinding, three questions from one filing and one hosted run limit the conclusions. The archived reconstruction matches the audited source, with the historical dirty-tree qualification from CP-007. |
+| **Outcome** | The eligible score denominators, two valid ACCEPT decisions and one verifier-format failure remain as reported in CP-007. The worksheet was preserved byte for byte alongside the evaluation, and hashes and provenance were recorded separately in the ignored evaluation directory. The completed worksheet and preservation record are retained locally. |
+
+## CP-007 · 2026-11-29 · Record hosted run, rubric scores and budget reconciliation
+
+| Field | Entry |
+|---|---|
+| **Decision** | Use scored run `20261129T234510795704Z` and rubric v0.1 for the course analysis. Preserve the original results and report the fenced-JSON response as an operational failure. |
+| **Context** | The user authorized transmission of the three selected AMD questions and passages to OpenAI under a $2 cumulative estimated ceiling. An initial attempt recorded three HTTP 401 baselines and three skipped verifiers. A separately authorized synthetic OK test returned HTTP 200, with 12 input and 1 output token. The user then authorized one rerun of up to six requests. |
+| **Alternatives considered** | Reparse the fenced JSON for scoring or rerun the study. Keep the frozen parser’s outcome and include all three questions without changing or rerunning the experiment. |
+| **Evidence** | The preflight passed 22 offline tests. The scored run `20261129T234510795704Z` returned six HTTP 200 responses. Two valid ACCEPT decisions preserved an appropriate abstention and a correct answer. The third verifier response failed JSON parsing. Each condition answered 1/3 questions correctly and had 1/1 fully supported substantive answers. The quick-ratio balance sheet and FY22 concentration disclosure were absent from their retrieved passages. Verification added mean API latency of 3.304272 s and 6,429 tokens to 5,496 baseline tokens. |
+| **Remaining risks** | Initial v0.1 scoring was AI-assisted and awaits student review. The manifest recorded a dirty checkout. The matching source reconstruction and patch are preserved locally, while a historical run-time source snapshot is unavailable. Course requirements and provider invoice reconciliation remain unconfirmed. |
+| **Outcome** | The scored-run usage-based cost estimate was $0.0062016. The $0.0177936 cumulative ledger also includes $0.0115856 retained from the HTTP 401 reservations and $0.0000064 estimated for the synthetic test. Preserve the run, evidence manifest, original evaluation and ledger. Use the separate worksheet for new judgments. [Public results summary](results_summary.md). The independent audit is retained locally. |
+
+## CP-006 · 2026-11-29 · Harden verifier output and request records offline
+
+| Field | Entry |
+|---|---|
+| **Decision** | Freeze verifier prompt `v2` with an exact ACCEPT echo, a substantive REVISE with distinct supplied passage IDs, and one fixed ABSTAIN notice. Record the request dispatch boundary and preserve known transport/usage metadata when stages fail. |
+| **Context** | The November 29 repository audit found incomplete verifier validation, gaps in request failure records, and uneven evidence coverage across the three AMD questions. |
+| **Alternatives considered** | Keep free-text abstentions and interpret them later, or separate verification and revision into different requests. The fixed notice supports consistent interpretation within the one-request verifier. |
+| **Evidence** | Offline regression tests check the exact prepared manifest and nine ranked passage IDs and text digests, fake-transport pairing and persistence, gold-field exclusion, malformed verifier output, and failed or blocked request records. |
+| **Remaining risks** | Passage membership can be validated locally. Correctness and evidence support still require manual scoring. A near-limit baseline may exceed the shared cap when echoed in JSON, and an interrupted dispatch can leave provider receipt and usage unknown. Live access and measurements remain unverified. |
+| **Outcome** | The first experiment retains the same AMD questions, retrieval, settings, one saved baseline, and one optional verifier request per question. The course README records observed evidence coverage. Paid execution and transfer still require explicit approval. |
+
 ## CP-005 · 2026-11-17 · Record PySpark feasibility without approving integration
 
 | Field | Entry |

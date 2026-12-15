@@ -1,6 +1,6 @@
-# Reproducibility
+# Broader research reproducibility
 
-Current state (November 13, 2026): reusable extraction implemented and tested; normalization/chunking and later pipeline stages remain planned. No reproducible A/B/C experiment command or frozen environment exists yet. See [status](current_status.md) for executed checks and [protocol](evaluation_protocol.md) for measurement rules.
+This November 13, 2026 snapshot documents preparation for the proposed A/B/C study. See its [status snapshot](current_status.md) and [draft protocol](evaluation_protocol.md). For the completed DSCI-D 416 experiment, use the [course reproduction instructions](../course_project/README.md).
 
 ## Existing local preparation
 

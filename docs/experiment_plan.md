@@ -1,14 +1,15 @@
 
 # Experiment Plan — Evaluating Reliability and Computational Tradeoffs in Financial RAG Systems
 
-**Course:** Cloud Computing — Fall 2026
-**Project Type:** Individual Peer Reviewed Project (PRWd)
-**Status:** Planning / Preliminary Validation
+**Origin:** Cloud Computing — Fall 2026
+**Status:** Broader research planning / preliminary validation
 **Version:** 0.2 — Approved scope integration (November 12, 2026)
 **Created:** October 29, 2026
-**Target Completion:** Fall 2026 Final Exam Period
+**Original target:** Fall 2026 final exam period
 
 ---
+
+> This plan preserves the broader A/B/C roadmap and its historical milestones. See the [completed DSCI-D 416 experiment](../course_project/README.md) for the three-question AMD A/B study.
 
 ## 1. Experiment Overview
 
@@ -340,7 +341,7 @@ Measurements of latency, token usage, and estimated cost will help determine whe
 
 ## 11. Minimum Viable Experiment
 
-The original A/B milestone below remains required but is no longer the complete course deliverable. Section 14 defines completion of all three experiments. This A/B milestone will:
+In the broader roadmap, the A/B milestone below precedes the full three-experiment program in section 14. This research milestone will:
 
 1. Process the AMD and PepsiCo financial reports.
 2. Retrieve relevant passages for the 12 FinanceBench questions.
@@ -386,7 +387,7 @@ Major changes should be recorded in the decision log, including their rationale 
 
 ## 14. Approved three-experiment delivery plan
 
-As of November 13, 2026, reusable extraction and six synthetic tests exist in addition to the historical diagnostic; both pilot PDFs pass extraction/metadata checks. Phase 1 is partial: normalization/chunking remain planned, as do later pipeline and benchmark phases. Earlier preparation checkmarks record historical work; they do not establish reproducible experimental results. The original four-period effort estimate predates this expansion and must be re-estimated against the actual course deadline.
+As of November 13, 2026, reusable extraction and six synthetic tests exist in addition to the historical diagnostic; both pilot PDFs pass extraction/metadata checks. Phase 1 is partial: normalization/chunking remain planned, as do later pipeline and benchmark phases. Earlier preparation checkmarks record historical work; they do not establish reproducible experimental results. The original four-period effort estimate predates this expansion and needs to be revisited when the broader work resumes.
 
 | Phase / dependency | Implementation plan | Completion criteria and required artifacts |
 |---|---|---|

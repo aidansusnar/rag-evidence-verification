@@ -4,7 +4,9 @@
 **Version:** 0.2 — Proposed Protocol; integration November 12, 2026
 **Created:** October 29, 2026
 **Updated:** November 12, 2026
-**Status:** Draft — to be finalized before experimental runs
+**Status:** Draft protocol for the broader research plan
+
+The completed [DSCI-D 416 course experiment](../course_project/README.md) used the separate [course rubric v0.1](../course_project/implementation_plan.md#manual-rubric-v01).
 
 ## 1. Purpose and Research Question
 

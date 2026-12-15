@@ -1,5 +1,7 @@
 # Alignment checkpoint — November 17, 2026
 
+> This is a historical pre-run checkpoint. See the [completed results](results_summary.md) and [offline demonstration](README.md#reproduce-the-recorded-results-offline) for the current course record. The first-run steps and paper-length estimate below preceded the hosted experiment and the clarified rubric.
+
 The supplied synchronization prompt and course folder agree: exactly three AMD questions, lexical retrieval, one baseline plus one verifier call per question, OpenAI gpt-4.1-mini, $2 ceiling, no paid execution yet. The larger research roadmap is deferred, not removed.
 
 | # | Check | Status | Observed evidence / limit |
